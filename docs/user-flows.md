@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TD
- A[Install WiFlip and open setup] --> B[Choose saved default Wi-Fi]
+ A[Install wififlip and open setup] --> B[Choose saved default Wi-Fi]
  B --> C[Select and rank alternate profiles]
  C --> D{Enable Chrome integration?}
  D -->|Yes| E[Open store listing and approve extension]

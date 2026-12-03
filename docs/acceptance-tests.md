@@ -15,7 +15,7 @@ Status: planned. Use a Windows 11 laptop, one adapter, two saved alternates, a d
 | A9 · Default lost | Disable default while on hotspot and return to the lecture. | Show actual network and default unavailable. Keep protected video paused. |
 | A10 · Rule scope | Pin a domain on campus, restart, move to a different default profile, then delete the original rule. | Pin survives restart, never leaks to the other profile, and deletion restores normal evaluation. |
 | A11 · Races and recovery | Switch focus rapidly, manually select Wi-Fi, then restart the app. | See one active handoff at most. Manual selection suspends automation. Startup reads actual Wi-Fi. |
-| A12 · Retry safety | Trigger fallback during a form submission or outgoing message. | WiFlip never duplicates the submission or message. |
+| A12 · Retry safety | Trigger fallback during a form submission or outgoing message. | wififlip never duplicates the submission or message. |
 | A13 · Distribution | Uninstall the desktop app after enabling startup and Chrome integration. | Startup and native host registrations are removed. Existing Windows profiles remain usable. |
 
 Run the numeric, privacy and keyboard checks in the [non-functional requirements](non-functional-requirements.md) alongside these scenarios.

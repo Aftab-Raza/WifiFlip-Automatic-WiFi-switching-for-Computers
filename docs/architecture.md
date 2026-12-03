@@ -35,6 +35,6 @@ Serialize connection attempts per adapter. Coalesce brief focus changes and rech
 
 ## Distribution
 
-Package the C++ desktop executable, Qt dependencies and native host together in WiFlip-Setup.exe. The installer registers the host for the intended Chrome extension. Chrome handles separate user approval of that extension. The released app should expose browser pairing status, optional start at sign-in, and an uninstall path.
+Package the C++ desktop executable, Qt dependencies and native host together in wififlip-Setup.exe. The installer registers the host for the intended Chrome extension. Chrome handles separate user approval of that extension. The released app should expose browser pairing status, optional start at sign-in, and an uninstall path.
 
 Platform references: [Windows Native Wi-Fi](https://learn.microsoft.com/en-us/windows/win32/nativewifi/portal) and [Chrome Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging).
