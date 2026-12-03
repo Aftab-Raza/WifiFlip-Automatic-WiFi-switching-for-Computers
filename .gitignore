@@ -1,0 +1,10 @@
+/build/
+/out/
+/dist/
+.vs/
+node_modules/
+*.user
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
