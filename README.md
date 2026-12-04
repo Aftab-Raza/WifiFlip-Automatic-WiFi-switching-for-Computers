@@ -1,50 +1,49 @@
 # wififlip
 
-**Current product:** [wififlip browser edition](browser-edition/README.md). Use its toolbar popup in Brave or Chrome for network selection, site rules and switching status. The desktop prototype documented below is the earlier implementation.
+## The college Wi-Fi problem
 
-wififlip is a planned Windows tray app for people who have campus Wi-Fi and a limited mobile data allowance. A student can keep a lecture on campus Wi-Fi, temporarily use a saved phone hotspot for Telegram, and return to the lecture once campus Wi-Fi reconnects.
+A student can stream a lecture on campus Wi-Fi, then click a link to a coding resource and find that the page never loads. Switching the laptop to a phone hotspot may get the resource working. The easy part to forget is switching back. The next hour of lecture video can then come out of the student's mobile data allowance.
 
-**Current milestone:** a Windows x64 tray app with Brave and Chrome integration for recognized network block pages. It remembers your default and ranked hotspots in SQLite. Desktop app rules and an installer are future milestones.
+**wififlip** is a Brave and Chrome extension for Windows x64 that automates those two decisions. You choose a default Wi-Fi network and rank your alternate networks. The extension uses the active browser tab to decide when to try a hotspot and when to return to the default. You can use any saved Windows Wi-Fi profile. A college network and a phone hotspot are the typical pair.
 
-## Try the desktop app
+## Why choose wififlip over a VPN?
 
-1. Extract the whole package into a folder you intend to keep, then open `wififlip.exe`. First connect to each intended network once through Windows so it has a saved profile.
-2. Select your default Wi-Fi and check one or more hotspots. Use **Move up** and **Move down** to rank them.
-3. Click **Connect Brave or Chrome**, open `brave://extensions` or `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and paste the copied folder path. This preview ships its extension inside the package. Opening a web tab should make the setup screen report contact from Chrome.
-4. Click **Save and run in background**. The window hides and the tray icon stays active. Click the icon to edit settings. Right-click for manual switching or **Quit wififlip**. Closing Chrome leaves the desktop process available.
+The choice depends on what you need from the connection.
 
-With the configured default connected, the extension checks the focused browser page after navigation or a focus change. It recognizes a block heading accompanied by supported filter branding or an explicit administrator-block message. Timeouts and ordinary website errors are inconclusive. For an unfamiliar block page, click the wififlip extension action to request the hotspot for that site. Recognized hosts are remembered for the running session. A filter redirect may expose only the filter's hostname.
-
-Before automatic fallback the extension pauses accessible HTML audio and video. A verified hotspot switch can reload a known GET navigation. A POST or an unknown request method requires user action. An ordinary foreground site requests a return to the default when Windows is already on a saved alternate, including after startup. Choosing **Use hotspot** from the tray keeps the manual override until you return to default or save your choices. Supported media paused by wififlip becomes eligible to resume once Windows confirms the default connection. Other apps and buffering can still use mobile data.
-
-## Build from source
-
-Use Windows with an x64 Visual Studio C++ toolchain, Windows SDK, CMake, and an x64 Qt 6 MSVC kit with Widgets, SQL and the SQLite plugin. In PowerShell from the repository root, replace the example Qt path with your kit directory.
-
-```powershell
-$qt = 'C:\Qt\6.8.3\msvc2022_64'
-$env:Path = "$qt\bin;$env:Path"
-cmake -S . -B build -A x64 "-DCMAKE_PREFIX_PATH=$qt"
-cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
-New-Item -ItemType Directory -Force dist/wififlip | Out-Null
-Copy-Item build/Release/wififlip.exe dist/wififlip/
-Copy-Item build/Release/wififlip-host.exe,build/Release/browser-host.json dist/wififlip/
-Copy-Item build/Release/extension dist/wififlip/ -Recurse -Force
-& "$qt\bin\windeployqt.exe" --release dist/wififlip/wififlip.exe
-```
-
-Run `node --test tests/browser.test.cjs` for the extension checks. For a hardware check, save the networks, turn the phone hotspot off, and open a supported block page on the default network. Check the tray notification. Turn the hotspot on, refresh available networks, and revisit the page. Compare the active network with Windows Quick Settings and open an ordinary site to check the return to default.
-
-## Start here
-
-| Document | What it answers |
+| What you need | Which tool fits |
 | --- | --- |
-| [Product requirements](docs/PRD.md) | Who uses wififlip, what problem does it solve, and what belongs in the first release? |
-| [Functional specification](docs/FSD.md) | What triggers a switch, which rule wins, and what happens on failure? |
-| [User flows](docs/user-flows.md) | How does a student set up wififlip and move between a lecture and a messaging app? |
-| [System architecture](docs/architecture.md) | Which component owns each decision, and where does the data live? |
-| [Non-functional requirements](docs/non-functional-requirements.md) | What reliability, privacy, usability, and performance targets should the release meet? |
-| [Acceptance tests](docs/acceptance-tests.md) | How will the team verify the design on a Windows laptop? |
+| Reach a private university service that requires the campus VPN | Use the university VPN. It provides the tunnel and access that service expects. |
+| Encrypt traffic between your laptop and a VPN gateway | Use a VPN. Traffic still travels over the laptop's current internet connection to reach the gateway. |
+| Use your own mobile connection when a public website fails on college Wi-Fi, then return to college Wi-Fi for streaming | Use wififlip. It changes the Windows Wi-Fi connection and can select a different internet provider through your hotspot. |
 
-The proposed implementation uses C++ and Qt for Windows, SQLite for local settings and rules, and a TypeScript Chrome extension for browser activity and video controls. Wi-Fi selection affects the whole laptop. Pausing a player reduces playback activity but buffered downloads and other apps can still consume hotspot data.
+For a student with limited mobile data, the practical benefit is the **automatic return to campus Wi-Fi**. A VPN may help with some routing problems, but its tunnel still needs a working path to the VPN gateway. A phone hotspot gives the laptop a second path. wififlip itself provides no VPN tunnel or IP anonymity.
+
+## How the extension works
+
+1. **Start on the default network.** For example, select **M.Tech** as the default and put your phone first in the hotspot list. Ordinary browsing and YouTube prefer the default.
+2. **Watch the page you opened.** A recognized network block page can trigger fallback. For an ordinary page request (HTTP GET), the extension also reacts to supported DNS and connection errors, HTTP 502, 503 or 504, or **four seconds without response headers**. That timer measures the wait for the server to begin responding. A slow server can trigger a switch even when the college allows the site.
+3. **Try an available hotspot.** Before switching, wififlip attempts to pause supported browser audio and video. Its on-demand Windows helper tries visible hotspots in your chosen order and verifies the actual connection. Once connected, the extension can retry the active GET request. Wi-Fi connection time is additional. Form submissions are left to the user so a payment or message is not sent twice.
+4. **Return to the default.** When you move to an ordinary site or back to your lecture, wififlip requests the default network. After Windows confirms the connection, media that wififlip paused becomes eligible to resume. If no selected hotspot is available when fallback is needed, the laptop stays on the default and the popup shows the reason.
+
+**The active tab triggers a laptop-wide switch.** Downloads, other applications, and media buffering can still use hotspot data. A website outage can affect both networks. The browser edition responds to sites such as Telegram Web and WhatsApp Web. Opening their standalone desktop apps does not trigger a rule.
+
+## Set it up
+
+1. Connect to each intended network once through Windows so its Wi-Fi profile is saved.
+2. Extract the Windows x64 package to a folder you intend to keep. Run **Enable Wi-Fi control.cmd** once to register the helper for your account. The browser launches it on demand.
+3. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the package's **extension** folder.
+4. Open **wififlip → Networks**, select a default Wi-Fi, add one or more hotspots in priority order, and click **Save and enable**.
+
+If you cloned the source repository, build and package the Windows helper before registering it. [Browser-edition build and setup instructions](browser-edition/README.md)
+
+## Everyday controls
+
+| Popup view | What you can do |
+| --- | --- |
+| **Overview** | See the connected Wi-Fi, active site and last switching result. The rotating sphere indicates a Wi-Fi connection. The separate switch shows whether automation is enabled. Choose **Try hotspot for this visit** for a block page the extension did not recognize. |
+| **Networks** | Change the default, reorder hotspots, or refresh the network list after turning on your phone hotspot. |
+| **Site rules** | Pin an exact hostname to **Use hotspot** or **Use default Wi-Fi** for the selected default network. Use **Forget** to remove the rule. |
+
+Saved choices and pinned rules stay in local browser storage. Recognized blocks are remembered for up to 30 minutes in the browser session. A temporary connection failure does not create a permanent rule. Page text used for block detection stays on the device, and Windows manages the Wi-Fi passwords.
+
+The current implementation is in the [browser edition](browser-edition/). The [original design documents](docs/) describe the earlier desktop prototype and the project's initial requirements.
