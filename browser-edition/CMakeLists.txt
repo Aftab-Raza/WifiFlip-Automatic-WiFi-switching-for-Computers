@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(wififlip_browser LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+add_executable(wififlip-wlan host.cpp ../src/wlan.cpp)
+target_include_directories(wififlip-wlan PRIVATE ../src)
+target_compile_definitions(wififlip-wlan PRIVATE UNICODE _UNICODE NOMINMAX)
+target_link_libraries(wififlip-wlan PRIVATE Qt6::Core wlanapi)

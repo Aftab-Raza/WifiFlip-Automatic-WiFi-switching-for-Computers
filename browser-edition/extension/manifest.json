@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "wififlip",
+  "version": "1.3.0",
+  "description": "Automatically switch to a saved hotspot when the active website fails to load on your default Wi-Fi.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAj2QtvQtUKYr1FfHQAeoG0u/PkAT9kSJSQ8MDGTVQCt97xUE0yWqK0229hYa5hcDFyNfnDqhG0tl+sQqdqh3UQkRc1sS79+ssMFFlN/cOVl8eDL7te00tcXtEA8PsQu09sWw0/Gf0uhRQvVESX2B6Jfby3xYxiWnR5MdC17Sw1qlzopExK9uOfNwo5b//vxO91UDoZdNTBVhkHVg4mgfQtKiMepWE5Tn/9KdD4zWCxqK/Cp68QjBjuGzcqmpKYAGLgPTNvXaa9NfNRb8Z/KJry06dNy7msrvTKiqebzLxIzidxM+dhUMQZJcyTxSPjKw0BTkoNxl1riNGTDoVDVQTtwIDAQAB",
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "tabs",
+    "scripting",
+    "webRequest",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "wififlip",
+    "default_popup": "popup.html"
+  }
+}
